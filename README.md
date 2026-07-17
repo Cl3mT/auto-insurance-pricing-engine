@@ -67,6 +67,34 @@ L'évaluation des modèles est réalisée sur le jeu de test via la métrique de
 
 ## Comment exécuter le projet
 
-### Prérequis
+### 1. Prérequis et Installation
+Clonez le dépôt sur votre machine locale, puis installez les bibliothèques requises pour l'analyse de données et le Machine Learning :
+
 ```bash
-pip install pandas numpy matplotlib seaborn scikit-learn statsmodels jupyter
+git clone https://github.com/VOTRE_USERNAME/auto-insurance-pricing-engine.git
+cd auto-insurance-pricing-engine
+pip install pandas numpy matplotlib seaborn scikit-learn statsmodels
+```
+
+### 2. Récupération des Données (Étape requise)
+Pour respecter les bonnes pratiques de versionnement (Git) et éviter de surcharger le dépôt, le jeu de données initial n'est pas inclus. Vous devez le télécharger manuellement avant de lancer le script.
+
+1. Créez un dossier nommé `data` à la racine du projet.
+2. Téléchargez le dataset de référence **freMTPL2freq** (format CSV) via [OpenML](https://www.openml.org/) ou [Kaggle](https://www.kaggle.com/).
+3. Placez le fichier téléchargé directement dans le dossier `data/` en le nommant `freMTPL2freq.csv`.
+
+Votre arborescence locale doit ressembler à ceci :
+```text
+auto-insurance-pricing-engine/
+├── data/
+│   └── freMTPL2freq.csv
+├── main.py
+└── README.md
+```
+
+### 3. Lancement de l'Analyse
+Une fois les données en place, exécutez le script principal. Celui-ci se chargera d'effectuer le nettoyage, d'afficher les graphiques exploratoires, puis d'entraîner et de comparer les modèles (GLM vs GBM).
+
+```bash
+python main.py
+```
