@@ -1,74 +1,100 @@
-# Moteur de Tarification Actuarielle & Machine Learning (Assurance Auto)
+# Actuarial Pricing & Machine Learning Engine (Auto Insurance)
 
-## Contexte du Projet
-Ce projet a été réalisé dans le cadre de ma formation d'ingénieur à **Télécom SudParis** afin d'explorer l'intersection entre l'actuariat traditionnel (Non-Vie) et la Data Science moderne. L'objectif est de concevoir un modèle de prédiction de la fréquence des sinistres en assurance automobile en comparant l'approche statistique classique et les algorithmes d'apprentissage supervisé de pointe.
-
-Ce projet sert de vitrine technique pour illustrer mes compétences en modélisation du risque, préparation des données (*Feature Engineering*), et industrialisation de modèles prédictifs, notamment en vue d'un double diplôme avec l'**ENSAE** ou l'**ISUP**.
+## Project Context
+This project was carried out as part of my engineering studies at **Télécom SudParis** to explore the intersection between traditional actuarial science (Non-Life) and modern Data Science. The objective is to design an auto insurance claim frequency prediction model by comparing the classic statistical approach with state-of-the-art supervised learning algorithms.
 
 ---
 
-## Jeu de Données : freMTPL2freq
-Le projet s'appuie sur le dataset de référence en actuariat français : **freMTPL2freq** (disponible sur Kaggle). Il contient **678 013 contrats** d'assurance responsabilité civile automobile observés sur une année.
+## Dataset: freMTPL2freq
+The project relies on the benchmark dataset in French actuarial science: **freMTPL2freq** (available on Kaggle). It contains **678,013 third-party liability auto insurance policies** observed over one year.
 
-### Caractéristiques principales :
-* `ClaimNb` : Nombre de sinistres déclarés pendant la période d'exposition (Variable cible).
-* `Exposure` : Durée d'exposition du contrat en année (comprise entre 0 et 1).
-* `DrivAge` : Âge du conducteur.
-* `VehAge` : Âge du véhicule.
-* `VehPower` : Puissance fiscale du véhicule.
-* `Density` : Densité de population de la commune de l'assuré.
-* `VehGas` : Type de carburant (Diesel / Essence).
-
----
-
-## Pipeline de Traitement des Données
-
-### 1. Analyse Exploratoire & Nettoyage (Data Cleaning)
-L'inspection initiale via une analyse descriptive fine a révélé plusieurs anomalies structurelles majeures inhérentes aux bases de données réelles, que j'ai nettoyées afin d'éviter tout phénomène de biais ou de sur-apprentissage (*overfitting*) :
-* **Exposition (`Exposure`)** : Plafonnée à `1.0` (la durée maximale d'observation d'un contrat par an) et planchée à `0.01` pour stabiliser les calculs.
-* **Nombre de sinistres (`ClaimNb`)** : Plafonné à `4` pour lisser l'impact des flottes d'entreprises ou des valeurs extrêmes non représentatives d'un profil de particulier.
-* **Âges (`DrivAge` & `VehAge`)** : Élagage des valeurs aberrantes (centenaires) en fixant un plafond à 90 ans pour les conducteurs et 25 ans pour les véhicules.
-
-### 2. Feature Engineering & Préparation Mathématique
-* **Distribution asymétrique** : Application d'une transformation logarithmique sur la variable `Density` (`LogDensity`) pour normaliser sa distribution géométrique très étalée.
-* **Variables Catégorielles** : Encodage binaire via `OneHotEncoder` de la variable `VehGas` avec suppression de la première modalité (`drop='first'`) pour éviter la multicolinéarité dans le modèle linéaire.
-* **Gestion du temps d'exposition (Offset)** : Pour le modèle statistique, introduction de la variable `LogExposure` en tant qu'**Offset** (terme constant sans coefficient) afin de modéliser une fréquence annuelle stricte tout en ajustant le risque au prorata du temps passé par l'assuré au sein du portefeuille.
+### Main features:
+* `ClaimNb`: Number of claims reported during the exposure period (Target variable).
+* `Exposure`: Policy exposure duration in years (between 0 and 1).
+* `DrivAge`: Age of the driver.
+* `VehAge`: Age of the vehicle.
+* `VehPower`: Fiscal horsepower of the vehicle.
+* `Density`: Population density of the policyholder's municipality.
+* `VehGas`: Fuel type (Diesel / Gasoline).
 
 ---
 
-## Modélisation & Confrontation
+## Data Processing Pipeline
 
-Le projet confronte deux paradigmes mathématiques sur un échantillon de test rigoureusement isolé (80% entraînement / 20% test) :
+### 1. Exploratory Data Analysis & Cleaning (Data Cleaning)
+Initial inspection via detailed descriptive analysis revealed several major structural anomalies inherent to real-world databases, which I cleaned to prevent any bias or overfitting:
+* **Exposure (`Exposure`)**: Capped at `1.0` (the maximum observation duration of a policy per year) and floored at `0.01` to stabilize calculations.
+* **Number of claims (`ClaimNb`)**: Capped at `4` to smooth the impact of corporate fleets or extreme values that are unrepresentative of a standard individual profile.
+* **Ages (`DrivAge` & `VehAge`)**: Pruning of outliers (centenarians) by setting a cap of 90 years for drivers and 25 years for vehicles.
 
-1.  **L'approche Actuarielle Traditionnelle : GLM de Poisson**
-    * Modèle Linéaire Généralisé (GLM) avec une loi de Poisson et une fonction de lien logarithmique.
-    * Outil utilisé : `statsmodels`.
-2.  **L'approche Data Science Moderne : Gradient Boosting (GBM)**
-    * Algorithme d'arbres de décision itératifs optimisé pour les lois de Poisson (`HistGradientBoostingRegressor`).
-    * Outil utilisé : `scikit-learn` (en utilisant l'exposition brute comme `sample_weight`).
+### 2. Feature Engineering & Mathematical Preparation
+* **Skewed distribution**: Applied a logarithmic transformation to the `Density` variable (`LogDensity`) to normalize its highly spread geometric distribution.
+* **Categorical Variables**: Binary encoding via `OneHotEncoder` for the `VehGas` variable, dropping the first modality (`drop='first'`) to avoid multicollinearity in the linear model.
+* **Exposure time management (Offset)**: For the statistical model, introduced the `LogExposure` variable as an **Offset** (constant term without a coefficient) to model a strict annual frequency while adjusting the risk pro rata to the time the policyholder spent in the portfolio.
 
 ---
 
-## Résultats & Analyse Comparative
+## Modeling & Confrontation
 
-L'évaluation des modèles est réalisée sur le jeu de test via la métrique de référence du secteur : la **Déviance de Poisson Moyenne** (une valeur plus faible indique une meilleure adéquation au risque réel).
+The project confronts two mathematical paradigms on a rigorously isolated test set (80% train / 20% test):
 
-| Modèle | Déviance de Poisson (sur Test) | Statut réglementaire | Explicabilité |
+1.  **The Traditional Actuarial Approach: Poisson GLM**
+    * Generalized Linear Model (GLM) with a Poisson distribution and a logarithmic link function.
+    * Tool used: `statsmodels`.
+2.  **The Modern Data Science Approach: Gradient Boosting (GBM)**
+    * Iterative decision tree algorithm optimized for Poisson distributions (`HistGradientBoostingRegressor`).
+    * Tool used: `scikit-learn` (using the raw exposure as `sample_weight`).
+
+---
+
+## Results & Comparative Analysis
+
+Model evaluation is performed on the test set using the industry benchmark metric: the **Mean Poisson Deviance** (a lower value indicates a better fit to the actual risk).
+
+| Model | Poisson Deviance (on Test) | Regulatory Status | Explainability |
 | :--- | :--- | :--- | :--- |
-| **GLM Poisson (Traditionnel)** | `0.66803` | Conforme ACPR | Élevée (Coefficients directs) |
-| **Gradient Boosting (Machine Learning)** | `0.59964` | Complexe à valider | Boîte noire (Interactions complexes) |
+| **Poisson GLM (Traditional)** | `0.66803` | ACPR Compliant | High (Direct coefficients) |
+| **Gradient Boosting (Machine Learning)** | `0.59964` | Complex to validate | Black box (Complex interactions) |
 
-### Gain de Performance de l'IA : +10.24 %
+### AI Performance Gain: +10.24 %
 
-### Interprétations Métier (Analyse Actuarielle) :
-* **Significativité des variables** : Toutes les variables sélectionnées ont montré une p-value statistiquement hautement significative ($P > |z| = 0.000$).
-* **Le paradoxe du carburant (`VehGas_Regular`)** : Le GLM a mis en évidence un coefficient positif de `+0.0881` pour les véhicules essence (soit un risque +9% supérieur au Diesel). Cela s'explique par l'usage urbain intense des citadines essence (générant de la fréquence de petits sinistres), tandis que les Diesel effectuent de longs trajets routiers ou autoroutiers, statistiquement beaucoup plus sûrs.
-* **Arbitrage Interpretability vs. Performance** : Le gain massif de **10.24%** du Gradient Boosting s'explique par sa capacité à capturer nativement les interactions non-linéaires (ex: l'effet multiplicateur d'un jeune conducteur dans un véhicule à forte puissance). En production, un actuaire moderne utilisera le GBM comme estimateur de référence pour détecter les segments mal tarifés par le GLM traditionnel.
+### Business Interpretations (Actuarial Analysis):
+* **Variable significance**: All selected variables showed a highly statistically significant p-value (P > |z| = 0.000).
+* **The fuel paradox (`VehGas_Regular`)**: The GLM revealed a positive coefficient of `+0.0881` for gasoline vehicles (meaning a risk 9% higher than Diesel). This is explained by the intense urban use of gasoline city cars (generating a high frequency of minor claims), whereas Diesel cars go on long road or highway trips, which are statistically much safer.
+* **Interpretability vs. Performance Trade-off**: The massive **10.24%** gain of Gradient Boosting is explained by its ability to natively capture non-linear interactions (e.g., the multiplier effect of a young driver in a high-power vehicle). In production, a modern actuary will use the GBM as a benchmark estimator to detect segments inaccurately priced by the traditional GLM.
 
 ---
 
-## Comment exécuter le projet
+## How to run the project
 
-### Prérequis
+### 1. Prerequisites and Installation
+Clone the repository to your local machine, then install the required libraries for data analysis and Machine Learning:
+
 ```bash
-pip install pandas numpy matplotlib seaborn scikit-learn statsmodels jupyter
+git clone https://github.com/YOUR_USERNAME/auto-insurance-pricing-engine.git
+cd auto-insurance-pricing-engine
+pip install pandas numpy matplotlib seaborn scikit-learn statsmodels
+```
+
+### 2. Data Retrieval (Required Step)
+To comply with versioning best practices (Git) and avoid overloading the repository, the initial dataset is not included. You must download it manually before running the script.
+
+1. Create a folder named `data` at the root of the project.
+2. Download the **freMTPL2freq** benchmark dataset (CSV format) via [OpenML](https://www.openml.org/) or [Kaggle](https://www.kaggle.com/).
+3. Place the downloaded file directly into the `data/` folder and name it `freMTPL2freq.csv`.
+
+Your local directory structure should look like this:
+```text
+auto-insurance-pricing-engine/
+├── data/
+│   └── freMTPL2freq.csv
+├── main.py
+└── README.md
+```
+
+### 3. Running the Analysis
+Once the data is in place, run the main script. This will handle the cleaning, display exploratory charts, and then train and compare the models (GLM vs GBM).
+
+```bash
+python main.py
+```
