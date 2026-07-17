@@ -3,8 +3,6 @@
 ## Contexte du Projet
 Ce projet a été réalisé dans le cadre de ma formation d'ingénieur à **Télécom SudParis** afin d'explorer l'intersection entre l'actuariat traditionnel (Non-Vie) et la Data Science moderne. L'objectif est de concevoir un modèle de prédiction de la fréquence des sinistres en assurance automobile en comparant l'approche statistique classique et les algorithmes d'apprentissage supervisé de pointe.
 
-Ce projet sert de vitrine technique pour illustrer mes compétences en modélisation du risque, préparation des données (*Feature Engineering*), et industrialisation de modèles prédictifs, notamment en vue d'un double diplôme avec l'**ENSAE** ou l'**ISUP**.
-
 ---
 
 ## Jeu de Données : freMTPL2freq
